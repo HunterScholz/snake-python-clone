@@ -1,4 +1,3 @@
-from distutils.spawn import spawn
 from random import randint
 from colors import *
 from os import system
@@ -8,6 +7,18 @@ BORDER = f'{BG_PURPLE}  {RESET}'
 SNAKE = f'{BG_WHITE}  {RESET}'
 FOOD = f'{BG_RED}  {RESET}'
 EMPTY = f'  '
+
+# Direction Constants
+UP = (0, -1)
+DOWN = (0, 1)
+LEFT = (-1, 0)
+RIGHT = (1, 0)
+OPPOSITES = {
+    UP: DOWN,
+    DOWN: UP,
+    LEFT: RIGHT,
+    RIGHT: LEFT,
+}
 
 class MatrixChange:
     def __init__(self, x, y, value):
@@ -36,14 +47,14 @@ class Matrix:
 
 class Game:
     def spawn_food(self):
-        # 1, -2 to avoid the borders
-        pos = (randint(1, self.width - 2), randint(1, self.height - 2))
-        # If there is already food at the position then try again
-        if not pos in self.foods:
-            self.foods.append(pos)
-            self.matrix.update(pos[0], pos[1], FOOD)
-        else:
-            self.spawn_food()
+        while True: # Prevent recursion with a while loop
+            # 1, -2 to avoid the borders
+            pos = (randint(1, self.width - 2), randint(1, self.height - 2))
+            # If there is already food at the position then try again
+            if not pos in self.foods:
+                self.foods.append(pos)
+                self.matrix.update(pos[0], pos[1], FOOD)
+                break
 
 
     def __init__(self, width, height):
@@ -53,8 +64,8 @@ class Game:
         self.snake = [(width // 2 + 1, height // 2), (width // 2, height // 2), (width // 2 - 1, height // 2)]
         self.foods = []
         self.spawn_food()
-        self.direction = 'right'
-        self.original_direction = 'right'
+        self.direction = RIGHT
+        self.original_direction = RIGHT
         self.score = 0
         self.game_over = False
 
@@ -70,13 +81,7 @@ class Game:
         self.matrix.draw()
 
     def set_direction(self, direction):
-        if direction == 'up' and self.original_direction != 'down':
-            self.direction = direction
-        elif direction == 'down' and self.original_direction != 'up':
-            self.direction = direction
-        elif direction == 'left' and self.original_direction != 'right':
-            self.direction = direction
-        elif direction == 'right' and self.original_direction != 'left':
+        if direction != OPPOSITES[self.original_direction]:
             self.direction = direction
 
     def draw(self):
@@ -88,14 +93,9 @@ class Game:
         # add the new head to the snake
         self.original_direction = self.direction
         head = self.snake[0]
-        if self.direction == 'up':
-            new_head = (head[0], head[1] - 1)
-        elif self.direction == 'down':
-            new_head = (head[0], head[1] + 1)
-        elif self.direction == 'left':
-            new_head = (head[0] - 1, head[1])
-        elif self.direction == 'right':
-            new_head = (head[0] + 1, head[1])
+
+        new_head = (head[0] + self.direction[0], head[1] + self.direction[1])
+
         # check if the snake is out of bounds
         if new_head[0] <= 0 or new_head[0] >= self.width - 1 or new_head[1] <= 0 or new_head[1] >= self.height - 1:
             return self.end()
@@ -109,7 +109,7 @@ class Game:
 
         # if one of the cells of the snake is on the food then dont remove the last element of the snake
         found_food = False
-        for food in self.foods:
+        for food in self.foods[:]: # Modifying while iterating over list, fixed w/ reverse
             if food in self.snake:
                 self.score += 1
                 self.foods.remove(food)

@@ -6,6 +6,7 @@ This is a simple snake game made with Python that you can play in your terminal.
 
 # Installation
 
+Ensure that all of these commands are run on the Git Bash terminal.
 First, clone this repository and `cd` into it:
 
 ```bash

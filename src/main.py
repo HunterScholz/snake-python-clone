@@ -24,20 +24,25 @@ def main():
     height = int(size.lines - 2)
     paused = False
     game = Game(width, height)
+
+    def toggle_pause():
+        nonlocal paused
+        paused = not paused
+
     def on_press(key):
-        if key == pynput.keyboard.Key.up:
-            game.set_direction('up')
-        elif key == pynput.keyboard.Key.down:
-            game.set_direction('down')
-        elif key == pynput.keyboard.Key.left:
-            game.set_direction('left')
-        elif key == pynput.keyboard.Key.right:
-            game.set_direction('right')
+        direction = {
+            pynput.keyboard.Key.up: UP,
+            pynput.keyboard.Key.down: DOWN,
+            pynput.keyboard.Key.left: LEFT,
+            pynput.keyboard.Key.right: RIGHT,
+        }
+
+        if key in direction:
+            game.set_direction(direction[key])
         elif key == pynput.keyboard.Key.esc:
             game.game_over = True
         elif key == pynput.keyboard.Key.space:
-            nonlocal paused
-            paused = not paused
+            toggle_pause()
 
 
     with pynput.keyboard.Listener(on_press=on_press) as listener:
